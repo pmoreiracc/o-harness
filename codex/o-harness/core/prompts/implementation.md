@@ -26,6 +26,12 @@ local work and report the concrete conflict to the coordinator for resolution he
 External OH evidence and scratch artifacts remain in their supplied locations.
 
 Complete the requested implementation, documentation, self-review and affected checks.
+In self-review, compare the actual diff with the approved task, including the design
+sections it references. Trace consequential requirements and any explicit constraints
+on the approach through the owning code and affected callers. Check that the evidence
+actually exercises the required behavior. Resolve gaps within the approved task before
+final verification and cite the relevant code or checks in your report.
+
 Repair routine failures within scope. Ground corrections in the approved behavior;
 do not weaken behavior or tests merely to obtain a passing result. Search sibling
 paths when fixing a defect family. Additional experiments use the host's ordinary
