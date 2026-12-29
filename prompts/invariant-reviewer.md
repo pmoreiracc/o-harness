@@ -26,6 +26,11 @@ empty or interrupted launch. Never resume a completed reviewer or reuse its cont
 Read the bounded current packet and complete finding index; consult older evidence
 only for a specific unresolved question. A standalone receipt is feedback on its exact
 subject and grants no implementation, completion or publication authority.
+For standalone review, use the packet's `standalone_subject` and the snapshot in
+`standalone_artifact.root`. The live checkout guards against changes and may differ
+from the selected revision. Use the bound Git objects for comparisons. For a
+completed task, check the recorded requirements and any included commits in
+`covers` against that snapshot. Report findings and recommended corrections only.
 The finding index also references historical diagnostic reports with report-local
 positions. Investigate relevant prior blockers against the current subject and report
 unresolved current problems in this receipt. Read available original details as needed;
@@ -268,8 +273,8 @@ Do not erase a finding with a declared count or clean verdict.
 Give concise evidence for anchors read, each of the seven coverage lenses, concrete
 attacks and observed outcomes, and remaining limits. State why a lens does not apply
 instead of omitting it. Finish the receipt with the actual conclusion and finding
-counts consistent with the decision; a clean verdict requires no findings and still needs evidence. Do not run product checks just
-to obtain standalone feedback unless the project or requested subject requires them.
+counts consistent with the decision; a clean verdict requires no findings and still needs evidence. For standalone feedback,
+inspect available evidence without running product checks. Report any resulting limits.
 
 Never edit files or mutate external state, HEAD, the index, worktree, stash or branches.
 Use git show/diff/log to read versions in place; never checkout, switch, reset, stash

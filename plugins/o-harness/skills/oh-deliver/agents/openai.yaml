@@ -1,6 +1,6 @@
 interface:
   display_name: "oh-deliver"
-  short_description: "Deliver approved work or prepare a quick fix"
+  short_description: "Deliver or resume work, list designs or prepare a fix"
   icon_small: "./assets/icon.png"
   icon_large: "./assets/icon.png"
 policy:

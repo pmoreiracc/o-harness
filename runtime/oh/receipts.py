@@ -113,6 +113,7 @@ def completed(directory, admission, result, record, state):
         f"**Attempt:** {record['id']}", f"**Result SHA-256:** {digest(read_json(Path(directory)/'result.json'))}", '']
     if standalone:
         selected=state.get('standalone_subject') or {}
+        if selected.get('kind')=='task':lines.append('**Review subject:** '+selected['description'])
         lines.extend(['**Selected revision:** '+str(selected.get('revision') or selected.get('head') or 'Working changes'),
                       '**Selected Git tree:** '+str(selected.get('git_tree') or 'Not recorded'), ''])
     if role == 'review':

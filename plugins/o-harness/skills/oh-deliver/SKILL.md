@@ -1,6 +1,6 @@
 ---
 name: oh-deliver
-description: Deliver a named approved design, for example “Deliver approved design 0001”, or prepare an explicitly requested OH quick fix. List ready work on request.
+description: Deliver an approved design, resume delivery, list ready work or prepare an explicitly requested OH quick fix, including fixes from a review receipt.
 ---
 For an explicit skill invocation or a clear request to deliver through OH, load
 `workflows/deliver/SKILL.md` through OH's resource entry. A typed request naming an
@@ -11,6 +11,8 @@ Clarify ambiguous delivery intent before preparing scope or changing the checkou
 A number identifies a design. Check for matching saved work before naming the
 actual task. For new work, introduce the implementation agent, affected checks and
 invariant reviewer once the task is selected. A quick fix needs its scope approval.
+For an explicit request to fix review findings, follow the receipt instructions
+in Deliver. A review request alone grants no delivery work.
 
 Resolve the absolute plugin launcher two levels above this skill: `scripts/oh`
 (`scripts\oh.cmd` on native Windows). Keep OH configuration and evidence outside

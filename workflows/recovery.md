@@ -8,7 +8,7 @@ discard/continuation effect; a cached base is not verified current origin.
 For Propose, Design and standalone Review, a matching unfinished run entered from
 a new conversation needs its saved-work decision before advancing any phase. This
 includes a completed author waiting on a proposal preview, a reviewed design
-waiting on private approval, and review feedback waiting on a repair choice. Show
+waiting on private approval, and an interrupted standalone review. Show
 Resume saved work, Start fresh and Stop and take over when available. A reply in
 the owning conversation to an already presented approval binds that approval
 directly; do not interrupt it with a new saved-work question.
@@ -26,14 +26,15 @@ worktree alone does not establish unfinished edits in the current checkout.
 
 For genuinely different work, normal new-scope approval or a verified Resume decision
 selects the checkout once native attempts and owned commands/checks are settled. No Stop of an idle
-record is required. New work, Resume and standalone-review repairs share that cleanup
+record is required. New work and Resume share that cleanup
 protection. Historical grants, spent allowances and findings stay with their original
 run; new selection does not resolve findings, fabricate completion or authorize loss
 of manual edits. Preserve local work in the selected checkout or include it in an
 explicit approved preview; never create or move to a parallel checkout to recover. Use
 the single-folder `workspace` path in `workflows/entry.md` for new branch choices. A
-verified Resume/Continue automatically saves current edits and restores the saved
-branch and staged state. Reuse that same answer after a recoverable failure; do not
+verified Resume/Continue for planning or delivery automatically saves current edits
+and restores the saved branch and staged state. Standalone Review uses its captured
+subject without changing the checkout. Reuse that same answer after a recoverable failure; do not
 make the person switch branches, pop stashes or approve preservation separately.
 Resolve real branch/content conflicts here. Reconcile the `retained_work`
 references when reviewing included changes.
@@ -260,7 +261,7 @@ have finished without its result being retained; inspect its latest native outco
 If the host is still saving it, recover and retry using the same answer. Once prior
 native work is quiescent and settled, bind continuation with `resume --run ID --human <locator.json>`
 (Codex `resume` with `run` and `human`). Use the actual answer to the subject-and-branch
-Resume question, including when entering through `oh-resume`. A workflow invocation
+Resume question. A workflow invocation
 alone cannot authorize continuation. If native questions are unavailable, ask the same
 question in chat and bind its direct human reply.
 These helpers preserve the original scope, settings, findings, approvals and remaining
@@ -306,8 +307,8 @@ an unmanaged stash, reset or regeneration must not bypass recovery checks.
 
 ## Interruption and recovery
 
-The native Stop button is the intended control; do not ask the person to run
-`oh-stop` or manage child IDs afterward. Codex's Interrupt hook records the stop;
+The native Stop button is the intended control; do not ask the person to manage
+child IDs or issue another Stop afterward. Codex's Interrupt hook records the stop;
 OH also reads saved native interruption records, including Claude's root interruption
 markers. Commands admitted through `owned-command` and configured checks use the
 existing process-group/job cleanup. Tool guards refuse later calls from the revoked

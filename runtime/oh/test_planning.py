@@ -163,13 +163,20 @@ class PlanningTest(NativeFixture,unittest.TestCase):
         path.write_text('review these bytes')
         run=native.review(self.root,'changes',self.human('Review my changes.'))
         original=load_run(self.root,run['id'])[1]
+        self.git('switch','-c','unrelated')
         gate=decisions.prepare(self.root,'resume',run=run['id'])
         result=native.decision(self.root,'restart',self.offered_answer(gate,'Start fresh'),run=run['id'])
         self.assertEqual(result['run'],run['id'])
         self.assertEqual(result['continuation']['phase'],'review')
         self.assertEqual(load_run(self.root,run['id'])[1]['standalone_artifact'],original['standalone_artifact'])
         self.assertEqual(path.read_text(),'review these bytes')
-        self.assertEqual(self.git('branch','--show-current'),original['branch'])
+        self.assertEqual(self.git('branch','--show-current'),'unrelated')
+        result=self.finish_attempt('review',{'verdict':'findings','findings':[
+            {'severity':'concern','description':'The manual edit has an optional improvement.'}]})
+        self.assertEqual(result['outcome'],'needs_resolution')
+        self.assertIsNone(native.select(self.root)['continuation']['pending_decision'])
+        with self.assertRaisesRegex(Refused,'Standalone review'):
+            decisions.prepare(self.root,'accept-concerns',attempt=result['id'])
 
     def test_design_drafting_continues_after_a_native_product_reply(self):
         import json

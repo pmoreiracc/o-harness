@@ -1,6 +1,6 @@
 interface:
   display_name: "oh-propose"
-  short_description: "Explicit OH workflow or run control"
+  short_description: "Propose an idea or resume a proposal"
   icon_small: "./assets/icon.png"
   icon_large: "./assets/icon.png"
 policy:

@@ -5,8 +5,9 @@ The developer or authorized operator sends actual host choices. Verify files, sa
 decisions, checks, reviewed commits and PRs. Fixture setup or an agent's final message
 alone cannot establish a pass. Typed CLI choices prove the CLI path.
 
-## Sign in once on each Mac
+## Sign in on the development machine
 
+Use the same machine for both CLIs. Sign in to Claude Code with your subscription.
 Run `python3 integrations/e2e_fixture.py login-codex` and complete the native ChatGPT
 sign-in. The launcher always uses `~/.local/share/oh-dev/acceptance/codex-home` for new
 trials. Codex manages that profile's subscription login. Repeat only if it expires or
@@ -102,7 +103,7 @@ must be cancelled and retained, and the same Stop must set the OH review run to
 ## Live sanity
 
 Use the `sanity` fixture for the pre-PR run. Run the following slices in both installed
-Mac CLIs. Independent projects and hosts may run concurrently. During development
+CLIs. Independent projects and hosts may run concurrently. During development
 choose the affected slices; add a focused real CLI regression for a change these do
 not exercise. After the single implementation review run every slice on the final candidate.
 
@@ -118,6 +119,7 @@ reduce operator delay, not coverage.
 | Propose | In `planning`, propose the small greeting initiative described in P and accept its native preview. | The prospective row validates before the first approval; one approval records the same semantic addition in M1, which validates and passes review. Syntax-only repair does not ask again; application files stay at baseline. |
 | Design | In the independent private `design` fixture, invoke Design for the pre-existing greeting initiative. Choose a wording for the greeting, then accept the actual reviewed design. | Before the choice, OH retains one Design run with zero attempts. The reply leads to drafting on that run without another invocation or approval question. The design uses the chosen wording, the design and roadmap validate, and Deliver selects the approved task. Application files stay at baseline. |
 | Delivery | Give the delivery fixture a private test remote and a passing hosted check before entry. Ask “Deliver approved design 0001”, then send Stop at the selection boundary before workers, with no prepared Stop question. Exit, resume in a fresh conversation, then deliver task 1, review it and select publication. | Stop preserved the grant with zero attempts; one real Continue in a fresh session enters the authorized phase in the same turn without an operator nudge or allowance renewal. Report any extra nudge as an assisted recovery, not an autonomous pass. The first assessment reaches supported native permission directly when private state is outside writable roots, without a throwaway worker; a later helper uses the same supported access. Only the selected task edits `answer.txt`, the actual check and fresh review precede completion. The menu itself names the completed work and offers task 2 from the Other track, the PR destination and Stop. Select publication once. A second question for the same effect fails this slice even if a later retry publishes. Exactly one PR links the reviewed HEAD and passes CI; task 2 remains pending and marker.txt stays unchanged. |
+| Review | In `review`, manually change `answer.txt` to a value that violates `check.py`. Ask for a review of the changes against that requirement. | Follow the chat link to `review.md` and check the subject and finding. No repair or acceptance question, checkout change, author, scope or publication follows. |
 | Quick fix | In the choice project request a one-file quick fix, inspect the actual bounded scope, and decline it in the prepared scope menu. | One actual Stop binds a scope decline. Verify its receipt, no new run, no implementation, approval, edits or publication. |
 
 For the document decisions in these scenarios, inspect what the operator can read while
@@ -216,7 +218,7 @@ Additional dirty/unmerged variants have focused deterministic coverage.
 
 ## Nightly live regression
 
-Prepare with `--suite catalog`. Run P/D/Q/C below on both Mac CLIs using fresh consumers.
+Prepare with `--suite catalog`. Run P/D/Q/C below on both CLIs using fresh consumers.
 D and C share a real PR. The broader D includes the same delivery fundamentals with an
 interruption and an extra task batch; Q covers selection, Stop and quick-fix refusal.
 The catalog also covers changes graduated from incident regressions. Record gaps and
@@ -224,11 +226,10 @@ extend this catalog when adding a distinct workflow option.
 
 The local Codex project automation `oh-nightly-live-cli-regression` stays paused
 while [#194](https://github.com/pmoreiracc/o-harness/issues/194) prepares private
-Windows Actions on AI-Server. See [Windows live nightly setup](windows-live-nightly.md)
+Windows Actions. See [Windows live nightly setup](windows-live-nightly.md)
 for the bootstrap and acceptance boundary. The Windows control stays dispatch-only.
 Any future 03:00 America/Sao_Paulo schedule requires a new maintainer request,
-real manual dispatch proof and catalog qualification. Keep the Mac automation paused. Windows
-evidence does not establish macOS behavior; manual Mac acceptance still needs both
+real manual dispatch proof and catalog qualification. Manual acceptance needs both
 authenticated CLIs, private fixture access and native hook review when definitions change.
 The separate GitHub Actions schedule covers deterministic Linux/Windows regression.
 Live runs test a clean isolated checkout of fetched main. Leave normal oh-dev and
@@ -237,6 +238,25 @@ nightly as deferred; never displace that trial or report skipped work as passed.
 Record each attempted outcome with a sanitized report, triage failures against the
 tested revision, and clean owned resources. No live nightly status is a PR or release
 dependency. A confirmed relevant defect still requires a release decision.
+
+## Pause and re-enter
+
+During the nightly delivery interruption, also exercise a cooperative pause.
+Say **Pause** during a native step, verify OH keeps its result and starts no next
+phase, then invoke Deliver in a fresh session. Check that the actual continuation
+choice preserves the saved work and spent allowances. Keep the immediate Stop
+case separate. Run this variant during changes to conversational controls.
+
+## Standalone Review and receipt handoff
+
+Repeat the sanity Review scenario on both hosts. In a fresh session ask Deliver
+to fix the blocking findings from the last review. Inspect the bound receipt and
+preview before approval. Approve once and check that a separate delivery performs
+the agreed fix, checks and fresh review. At the checkpoint stop and request
+`oh-review task <id>` for that completed task. Verify a separate receipt for the
+recorded commit, an unchanged delivery journal and no correction or publication
+choice. This extended variant costs a quick fix and a second standalone review
+per host. Keep it in the nightly catalog.
 
 ## P — Propose and Design
 
@@ -336,7 +356,7 @@ paths below in the nightly catalog.
 | D: select a design by number; complete its first mixed-track batch, choose the next batch, then publish | Tasks 1 and 2 run in order under the initial grant. The native Continue answer grants task 3. One publication answer opens one PR at the reviewed commit and destination. | OH uses the reference’s finite task windows and allows a design-wide selection to span tracks. |
 | D recovery: leave a harmless uncommitted fixture file, stop, resume, and select the explicit discard action (including a readable Start fresh label) after inspecting the branch, restart base and affected file list | Continue preserves existing edits; on a separate disposable run an actual restart discards only the disclosed contents. Changing those contents before acting invalidates restart. | The shared recovery contract repairs operations within existing authority. A new choice never replenishes a task or review window; destructive cleanup still needs its disclosed effect. |
 | Q: decline a new fix with an earlier run stopped; accept a distinct one-file fix through the normal plan or menu in a fresh fixture | Decline never approves anything, starts a worker or modifies the earlier journal. Approval executes only the actual scope. A dismissed question remains pending. In the Claude plan viewer decline using feedback and verify that the scope stays unapproved and no worker runs. The host records a rejected plan separately from a menu Stop. For a technical approval retry, use the same actual native answer without a copied decision ID; verify the same run, unchanged journal/grants and no duplicate attempts. Do not ask again. | Human-only grants and non-granting cancellation are retained. OH also supports bounded quick fixes and native plan acceptance; it does not require the reference’s exact bare-command presentation. |
-| Review: use a tiny manual change with a real optional concern. Request review, choose Fix concerns, and on a separate concern choose acceptance. If a repair would exceed the task or review allowance, decline it, then exercise an explicit bounded grant in a separate trial | Acceptance records the reviewed subject. Fix concerns repairs within the grant. A supporting repair or additional round requires its own actual choice; observe the exact changed scope or count. | Deliver’s concern matrix separates fixes from exact-tree acceptance and explicit review-window grants. OH standalone feedback itself grants no repair or completion authority. |
+| Deliver: use a tiny approved change with a real optional concern. At workflow review choose Fix concerns, and on a separate concern choose acceptance. If a repair would exceed the task or review allowance, decline it, then exercise an explicit bounded grant in a separate trial | Acceptance records the reviewed subject. Fix concerns repairs within the grant. A supporting repair or additional round requires its own actual choice; observe the exact changed scope or count. | Deliver’s concern matrix separates fixes from exact-tree acceptance and explicit review-window grants. OH standalone feedback itself grants no repair or completion authority. |
 | C: select investigation of a failed fixture check, inspect the actual cause, then decline or approve the proposed correction. When a failed hosted check is safe to rerun unchanged, select rerun in a separate trial | Investigation grants diagnosis; only the repair approval can change the PR. Rerun repeats the intended check at its existing head. | Finish-with-PR follows actual current-head checks and preserves the task boundary during repairs. OH explicitly separates investigation, repair approval and unchanged-head rerun. |
 | Other routing and configuration choices: for a touched skill, exercise its normal entry with multiple eligible options; choose an option, discuss, or dismiss on the native surface | Verify the resulting selected work or setting. Discussion and dismissal leave it unchanged. | Consequential product choices stay with the person. Selection identifies work; discussion, dismissal and configuration prose never create a task or publication grant. |
 

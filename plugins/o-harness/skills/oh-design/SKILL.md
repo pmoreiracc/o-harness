@@ -1,6 +1,6 @@
 ---
 name: oh-design
-description: Turn one supplied roadmap initiative into an actionable plan through specialist drafting and independent review when explicitly invoked as /oh-design.
+description: Turn a roadmap initiative into an independently reviewed task plan, or resume a saved design.
 argument-hint: "<roadmap-slug>"
 disable-model-invocation: true
 ---

@@ -17,9 +17,9 @@ def call(program, environment, *args):
         done = subprocess.run([program, 'plugin', *args], cwd=str(Path.home()), env=environment,
                               capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
     except subprocess.TimeoutExpired:
-        raise Refused('Plugin command timed out. Check your connection, then retry oh-update.') from None
+        raise Refused('Plugin command timed out. Check your connection, then retry oh update.') from None
     if done.returncode:
-        raise Refused(f'plugin {" ".join(args)} failed: {done.stderr.strip() or done.stdout.strip()}. Retry oh-update after resolving this error.')
+        raise Refused(f'plugin {" ".join(args)} failed: {done.stderr.strip() or done.stdout.strip()}. Retry oh update after resolving this error.')
     return done.stdout
 
 
@@ -36,7 +36,7 @@ def installed(host, command):
                 raise ValueError('expected release version X.Y.Z')
             return entry
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
-        raise Refused(f'Cannot read {host} OH release version ({exc}). Check or update the host CLI, then retry oh-update.') from None
+        raise Refused(f'Cannot read {host} OH release version ({exc}). Check or update the host CLI, then retry oh update.') from None
     return None
 
 
@@ -58,7 +58,7 @@ def remembered(name, path, root):
         remedy = (f'Open the Codex app once so it installs its command-line binary, or name its native binary with: '
                   f'oh trust-host {name} <absolute-path>.' if isinstance(refused, hosts.NotFound) else str(refused))
         raise Refused(f'The {name} executable OH remembered is gone: {path}. {remedy} '
-                      f'You can also run oh-update from a {name} session.') from None
+                      f'Retry oh update once {name} is available.') from None
 
 
 def update(root, host=None):
@@ -90,7 +90,7 @@ def update(root, host=None):
                 action = 'add' if name == 'codex' else 'update' if before else 'install'
                 command(action, PLUGIN, *(() if name == 'codex' else ('--scope', 'user')))
                 after = installed(name, command)
-            if after is None:raise Refused('OH is missing after the update. Reinstall o-harness@o-harness, then retry oh-update.')
+            if after is None:raise Refused('OH is missing after the update. Reinstall o-harness@o-harness, then retry oh update.')
             old, new = before['version'] if before else 'not installed', after['version']
             if before and tuple(map(int, new.split('.'))) < tuple(map(int, old.split('.'))):
                 raise Refused(f'The host changed OH from {old} to older version {new}. Check the o-harness marketplace release source.')
@@ -100,7 +100,7 @@ def update(root, host=None):
                 print(f'{name}: {old} -> {new}', flush=True)
         except subprocess.TimeoutExpired:
             failed = True
-            print(f'{name}: host identity check timed out. Retry oh-update.', file=sys.stderr, flush=True)
+            print(f'{name}: host identity check timed out. Retry oh update.', file=sys.stderr, flush=True)
         except hosts.UntrustedOwner as exc:
             failed = True
             print(f'{name}: {exc}. If a sandbox remaps file ownership, retry the same OH update '
@@ -110,7 +110,7 @@ def update(root, host=None):
             failed = True
             print(f'{name}: {exc}', file=sys.stderr, flush=True)
     if not found and not failed:
-        print('No supported host found. Install Claude Code or Codex, then run oh-update again.', file=sys.stderr)
+        print('No supported host found. Install Claude Code or Codex, then run oh update again.', file=sys.stderr)
         failed = True
     if changed:print('Start a new host session to use the updated plugin.', flush=True)
     return int(failed)

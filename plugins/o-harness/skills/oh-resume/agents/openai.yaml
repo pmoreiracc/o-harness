@@ -1,7 +1,0 @@
-interface:
-  display_name: "oh-resume"
-  short_description: "Continue saved OH work"
-  icon_small: "./assets/icon.png"
-  icon_large: "./assets/icon.png"
-policy:
-  allow_implicit_invocation: true

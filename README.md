@@ -58,15 +58,13 @@ In Codex, skills start with `$` instead of `/`, as in `$oh-propose`. On first us
 
 | Skill | Claude Code | Codex | What it does |
 |---|---|---|---|
-| `oh-start` | `/oh-start` | `$oh-start` | Finds ready or saved work and helps you pick the workflow to use next. |
 | `oh-propose` | `/oh-propose <idea>` | `$oh-propose <idea>` | Routes an idea to a roadmap initiative, a task in an approved design, or an improvement. |
 | `oh-design` | `/oh-design <initiative>` | `$oh-design <initiative>` | Turns one roadmap initiative into a reviewed design doc with numbered tasks. |
 | `oh-deliver` | `/oh-deliver 0005` | `$oh-deliver 0005` | Delivers the tasks of an approved design. Given a description instead, such as `fix the sign-in timeout`, it scopes and delivers a quick fix. |
-| `oh-review` | `/oh-review changes` | `$oh-review changes` | Runs a fresh, independent review of your changes, a path, a commit, a range or a completed task, and can fix what it finds. |
+| `oh-review` | `/oh-review changes` | `$oh-review changes` | Runs a fresh, independent review of your changes, a path, a commit, a range or a completed task and returns a read-only receipt. |
 | `oh-config` | `/oh-config` | `$oh-config` | Shows your settings, or changes one when you say what you want. |
-| `oh-pause` | `/oh-pause` | `$oh-pause` | Pauses the current run at the end of its current step, keeping its results. |
-| `oh-resume` | `/oh-resume` | `$oh-resume` | Picks up saved work or a pending decision where it left off, in the same session or a new one. |
-| `oh-update` | `/oh-update` | `$oh-update` | Updates OH to the latest release in Claude Code and Codex and reports the versions. |
+
+To pause, say **Pause** in the active conversation. To resume, invoke the original workflow again. For fixes from a receipt, ask `oh-deliver` to address the findings.
 
 Arguments and full behavior for every skill are in [Using OH](docs/usage.md).
 
@@ -85,7 +83,7 @@ OH labels each task simple, standard or complex before it starts and uses that p
 
 ## Updating
 
-Run `/oh-update` (Codex: `$oh-update`). It updates OH in every installed host and reports the old and new versions. Your saved work and settings carry over, and the new version runs from your next session. In Codex, review and trust the updated OH hooks in `/hooks`. Claude Code auto-update and other options are in [Installation and updates](docs/installation.md#update).
+Run `oh update` in a terminal after [setting up the launcher](docs/installation.md). It updates OH in every installed host and reports the old and new versions. Your saved work and settings carry over, and the new version runs from your next session. In Codex, review and trust the updated OH hooks in `/hooks`. Claude Code auto-update and other options are in [Installation and updates](docs/installation.md#update).
 
 ## Known limits
 

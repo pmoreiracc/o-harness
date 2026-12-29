@@ -40,6 +40,12 @@ Follow the host's actual connection controls; `/mcp` availability depends on the
 interface. Setup requires an explicit invocation. Native scope, ownership and
 permission requirements still apply during recovery.
 
+When the person says **Pause** or **Pause work**, bind the actual input with
+`decision pause <locator.json>` (Codex `decision` with kind `pause`). Let the
+current agent or check finish and retain its result. Start no further phase.
+Report a pending pause while work is live. Keep the original scope, findings and
+remaining allowances. Re-enter through the same workflow to continue.
+
 For an explicit Stop, inspect the current saved state and bind that actual native
 input with `decision stop`; settle owned execution through the normal helpers under
 that request. An unapproved preview uses its existing scope-refusal offer. Do not
@@ -184,7 +190,8 @@ existing affected checks from its instructions/CI; preserve configured checks. R
 `AskUserQuestion` or Codex Default mode `functions.request_user_input_async` once.
 Configuration changes use `config set`/`unset` and the person's authorized settings.
 
-Before preparing new work, use the project's configured base and an appropriate work
+For standalone Review, leave the checkout and plans alone and use the captured subject.
+Before preparing new planning or delivery work, use the project's configured base and an appropriate work
 branch. Reuse the matching unmerged branch for interrupted work. For ordinary new work,
 create a branch from the refreshed configured base; do not implement or commit on trunk.
 Preserve included original edits and explicit existing-PR corrections. If local work
@@ -209,12 +216,12 @@ implementation and review, together with its current candidate.
    A rejected binding enters recovery; it does not authorize another launch.
 4. **Await, then retain.** Keep the coordinator available for progress and human controls.
    Retain the terminal native result before interpreting its outcome or starting another agent.
-5. **Take the outcome's next step.** Authors produce the final candidate and checks;
+5. **Take the outcome's next step.** Standalone Review returns its receipt and ends here.
+   For planning and delivery, authors produce the final candidate and checks;
    the invariant reviewer agent independently reviews that exact candidate. Repair scoped
    blockers, resolve real decisions and repeat review within the remaining allowance.
 6. **Complete, then advance.** Use `complete` only with valid check/review evidence and
    required approval. Continue within the finite task batch or present the actual next boundary.
-   Standalone review ends with feedback, not `complete` or implementation.
 
 The coordinator owns scope, native launch/bind/retain, questions, progress, completion
 and publication. Each author owns its assigned artifact, self-review, `candidate` and
@@ -422,7 +429,9 @@ The last task's review includes the accumulated branch and task interactions; do
 add an obligatory separate final-review stage. The reviewer independently challenges
 requirements, affected callers, failures, authorization, tests and documentation.
 
-Retain and report every attempt, including interrupted or imperfect reports. Repair all
+Retain and report every attempt, including interrupted or imperfect reports.
+Standalone Review ends with its receipt for every verdict, without a findings menu.
+For planning and delivery, repair all
 blocking families before a new review; repair any accompanying concerns in that batch.
 Concern-only findings need the person's fix/accept decision. Outside-scope observations
 are automatically preserved in the existing review history and the run index's Follow-up
@@ -474,8 +483,8 @@ fresh and resumed work; private planning completion and standalone feedback reta
 own endings, and a recorded Stop must not reopen the checkpoint automatically.
 If all design tracks have converged with completed tasks but the design is still approved,
 select its bounded `finalize` task and use the same candidate/check/review/completion path.
-Finish any requested completed-task re-review and its correction before publication;
-an earlier clean completion does not resolve a newer blocker.
+Finish any pending legacy delivery correction before publication. A standalone
+receipt has no effect on delivery status or publication authority.
 
 ## Keep the person oriented
 

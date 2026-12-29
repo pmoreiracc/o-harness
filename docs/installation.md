@@ -32,11 +32,13 @@ Open a new session in your project and give OH an idea:
 /oh-propose Add search to my notes app.
 ```
 
-In Codex, use `$oh-propose`. On first use, OH:
+In Codex, use `$oh-propose`. For a first proposal, OH:
 
 1. Registers the project with `oh init`. Registration writes nothing to your repository.
 2. Saves your project's checks, the commands that must pass before OH commits a task, in `~/.config/o-harness/settings.json`. Run `/oh-config` to see them, or `oh config open` to edit the file.
 3. Asks **Where should OH keep this project's plans?**, then continues with your original request.
+
+You can also start with `oh-review` on an existing Git project. Review registers the checkout and skips plan setup and project checks.
 
 If setup hits a problem outside OH, it names the fix, and your request stays pending until you retry.
 
@@ -71,17 +73,17 @@ Native Windows 11 support is in preview. [Known limits](known-limits.md) lists w
 
 ## Update
 
-Run this in a session:
+Run this in a terminal with the OH launcher on your `PATH`:
 
-```text
-/oh-update
+```sh
+oh update
 ```
 
-In Codex, run `$oh-update`. OH refreshes the release marketplace and updates the plugin in every host where it's installed, on macOS, Linux and Windows. To update one host, add its name, as in `/oh-update codex`.
+OH refreshes the release marketplace and updates the plugin in every host where it's installed, on macOS, Linux and Windows. To update one host, use `oh update --host codex` or `oh update --host claude`.
 
 It reports each host's result as `<host>: <old> -> <new>`, or `<host>: <version> — up to date`. A host where OH isn't installed yet gets the latest release and reports `not installed -> <version>`. A host that isn't found is reported as skipped. If one host fails, the other still updates.
 
-Start a new session afterwards. The first OH command switches to the new version. Your saved work, settings, plans and spent review rounds carry over, and `/oh-resume` continues any saved run in the new session.
+Start a new session afterwards. The first OH command switches to the new version. Your saved work, settings, plans and spent review rounds carry over, and you can invoke the original workflow again to resume saved work.
 
 ### Codex hook trust
 
@@ -104,7 +106,7 @@ codex plugin marketplace upgrade o-harness
 
 ### Where OH finds the host CLIs
 
-When a session's `PATH` doesn't include the other host's CLI, `oh-update` uses the executable OH recorded earlier, after checking it again. On Windows, the Codex app replaces its CLI folder on every app update, so OH looks the current copy up each time. An absolute `CODEX_CLI_PATH` takes precedence. If the Codex app hasn't installed its CLI yet, open the app once and retry. To pin a specific binary, run `oh trust-host <host> <path>`.
+When a session's `PATH` doesn't include the other host's CLI, `oh update` uses the executable OH recorded earlier, after checking it again. On Windows, the Codex app replaces its CLI folder on every app update, so OH looks the current copy up each time. An absolute `CODEX_CLI_PATH` takes precedence. If the Codex app hasn't installed its CLI yet, open the app once and retry. To pin a specific binary, run `oh trust-host <host> <path>`.
 
 ### Older versions
 

@@ -76,6 +76,8 @@ The coordinating skill selects work and launches one fresh native agent at a tim
 
 Before admitting the first attempt of a session, OH confirms the host's subscription sign-in: Codex must report `Logged in using ChatGPT`, and Claude must report a `claude.ai` first-party login. OH's own host CLI calls (version probes, the Codex model catalog and updates) run with API-key and base-URL variables removed from the environment.
 
+Standalone Review captures the selected Git snapshot and writes a separate receipt. The task selector resolves a completed task in the saved unpublished delivery to its recorded commit. Only a separate Deliver request can propose a quick fix using receipt evidence, and the developer approves that scope before work starts.
+
 For each delivery task:
 
 1. An `assessment` agent rates the task `simple`, `standard` or `complex`. The rating is stored in OH's records, never in the design document, and is reused for repairs and resume.
@@ -164,7 +166,7 @@ Publication permission binds the reviewed head and the destination. Reconciliati
 | `publication.py`, `delivery_verify.py` | PR summaries and pre-publication verification |
 | `config.py`, `profiles.py` | Settings, validation, migrations and portable profiles |
 | `hosts.py`, `capabilities.py` | Host executables, subscription sign-in, model catalog |
-| `installation.py`, `updater.py` | Packaging, shared-core install and `oh-update` |
+| `installation.py`, `updater.py` | Packaging, shared-core install and `oh update` |
 | `mcp_server.py` | Codex MCP tools; it launches no model subprocesses and shows no questions |
 | `telemetry.py`, `server.py`, `service.py` | Analytics index, dashboard server and auto-start service |
 | `system.py`, `storage.py` | OS differences, paths, locks and state files |

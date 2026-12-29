@@ -6,15 +6,14 @@ Skills start with `/` in Claude Code and `$` in Codex. The examples below use th
 
 | To do this | Run |
 |---|---|
-| Find ready or saved work | `/oh-start` |
+| Find ready or saved delivery work | `/oh-deliver` |
 | Propose an idea | `/oh-propose search across my notes` |
 | Design a roadmap initiative | `/oh-design auth` |
 | Deliver an approved design | `/oh-deliver 0005` |
 | Prepare a quick fix | `/oh-deliver fix the sign-in timeout` |
 | Review your current changes | `/oh-review changes` |
 | See or change settings | `/oh-config` |
-| Pause the current run | `/oh-pause` |
-| Continue saved work | `/oh-resume` |
+| Request fixes from a receipt | `/oh-deliver Fix the blocking findings from my last review` |
 
 ## How approvals work
 
@@ -60,7 +59,7 @@ The first time you plan in a project, OH asks **Where should OH keep this projec
 
 OH then continues with the request you started. Any later edit to an approved design gets a fresh review and your approval before delivery uses it. To change the location later, see [Plans](configuration.md#plans).
 
-Running `oh-propose` or `oh-design` with no argument asks for the idea or initiative in chat.
+Running `oh-propose` or `oh-design` with no argument checks for saved work before asking for an idea or initiative.
 
 ## Deliver an approved design
 
@@ -97,7 +96,7 @@ For a change that doesn't need a design, describe it. OH prepares a short task l
 
 Refine the proposal before you approve if it includes too much or leaves something out. The scope includes any uncommitted edits or unreviewed commits it will finish, and the preview lists them. Edits made by other people are kept as they are.
 
-## Findings and review rounds
+## Findings and review rounds during delivery
 
 The approved scope stays fixed. If fixing a login timeout reveals a logout problem, OH records the logout problem and keeps building only what you approved.
 
@@ -139,17 +138,21 @@ Change the batch size and review rounds with `/oh-config`. A change applies to t
 | `range <base> <head>` | A range of commits |
 | `task <id>` | A completed delivery task that isn't published yet |
 
-Reviewing a commit or range reads that revision without switching your branch. If the review finds something to fix, OH can turn the findings into a quick-fix scope for your approval. Add `--feedback-only` to get the report without a repair offer.
+You can review work by anyone, even in a Git project that has never used OH. OH registers the checkout on first use. It needs no design, project checks or prior delivery. Reviewing a commit or range leaves your current branch in place.
 
-`task <id>` uses the task's saved scope and remaining review rounds. A clean result returns you to the batch decision. Blocking findings go through the normal repair and review cycle and produce a correction commit, and OH waits for that correction before it publishes.
+Every review ends with a receipt covering the selected subject, findings, evidence and limits. OH leaves your files unchanged and offers no repairs or decisions.
+
+`task <id>` reviews the task’s recorded snapshot and any included checkpoint commits in the saved unpublished delivery. Later edits and tasks stay out of the review. The receipt leaves the delivery, its remaining rounds and its publication decision unchanged.
+
+To request changes later, even in a new session in the same checkout, ask `/oh-deliver Fix the blocking findings from my last review`. Deliver checks which findings still apply and shows a quick-fix scope for approval. Approved fixes go through the usual checks and a fresh independent review.
 
 ## Pause, stop and resume
 
-`/oh-pause` lets the current step finish, saves its result, and stops before the next one.
+Saying **Pause** in the active conversation lets the current step finish, saves its result, and stops before the next one.
 
 To stop immediately, use your host's Stop button. OH stops the commands it started and blocks the stopped agent from running further tools. In Codex, a child agent may keep running until it finishes; see [Known limits](known-limits.md).
 
-To continue, run the same command again in this conversation or a new one, or run `/oh-resume`. Before OH prepares new work, it checks for saved work. When it finds some, it asks whether to resume it, with **Resume saved work**, **Stop and take over** and, when available, **Start fresh**. Nothing continues until you answer. You don't need to repeat your original wording, and a clearly different request never picks up an old task by accident.
+To continue, run the same command again in this conversation or a new one. Before OH prepares new work, it checks for saved work. When recovery or a transfer is needed, OH asks whether to resume, with **Resume saved work**, **Stop and take over** and, when available, **Start fresh**. Nothing continues until you answer. You don't need to repeat your original wording, and a clearly different request never picks up an old task by accident.
 
 Resumed work keeps its original scope, settings, findings and remaining review rounds. You can continue from a new session or the other host, on the same checkout.
 

@@ -1,6 +1,8 @@
 interface:
   display_name: "oh-review"
-  short_description: "Independently review code and manual work"
+  short_description: "Review work and return a receipt without editing"
   icon_small: "./assets/icon.png"
   icon_large: "./assets/icon.png"
   default_prompt: "Use $oh-review to challenge my current changes."
+policy:
+  allow_implicit_invocation: true

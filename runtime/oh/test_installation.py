@@ -132,7 +132,7 @@ class InstallationTest(unittest.TestCase):
                     elif outcome in (*gone, *retry):
                         if outcome in gone:
                             self.assertIn(f'codex: The codex executable OH remembered is gone: {removed}. {gone[outcome]} '
-                                          'You can also run oh-update from a codex session.', error.getvalue())
+                                          'Retry oh update once codex is available.', error.getvalue())
                             self.assertNotIn('nstall it', error.getvalue())
                             trust.assert_not_called()
                         else:
@@ -141,7 +141,7 @@ class InstallationTest(unittest.TestCase):
                         self.assertIn('claude: 0.5.0 -> 0.6.0', output.getvalue())
                         record.unlink()
                     elif outcome in ('resolution_timeout', 'revalidation_timeout'):
-                        self.assertIn('codex: host identity check timed out. Retry oh-update.', error.getvalue())
+                        self.assertIn('codex: host identity check timed out. Retry oh update.', error.getvalue())
                         self.assertIn('claude: 0.5.0 -> 0.6.0', output.getvalue())
                         if outcome == 'revalidation_timeout':record.unlink()
                     elif outcome == 'unavailable':
@@ -747,13 +747,15 @@ class InstallationTest(unittest.TestCase):
             for plugin in (first,second):
                 for resource in resources:
                     self.assertEqual((plugin/'core'/resource).read_bytes(),(HOME/resource).read_bytes())
-            for name in ('oh-deliver', 'oh-resume'):
+                self.assertEqual({p.name for p in (plugin/'skills').iterdir() if p.is_dir()},
+                                 {'oh-config','oh-propose','oh-design','oh-deliver','oh-review'})
+            for name in ('oh-deliver', 'oh-review'):
                 with self.subTest(implicit_skill=name):
                     self.assertIn('allow_implicit_invocation: true',
                                   (first/'skills'/name/'agents/openai.yaml').read_text())
                     self.assertNotIn('disable-model-invocation: true',
                                      (second/'skills'/name/'SKILL.md').read_text())
-            for name in ('oh-start', 'oh-stop', 'oh-config', 'oh-update'):
+            for name in ('oh-propose', 'oh-design', 'oh-config'):
                 with self.subTest(explicit_skill=name):
                     self.assertIn('allow_implicit_invocation: false',
                                   (first/'skills'/name/'agents/openai.yaml').read_text())
@@ -793,7 +795,7 @@ class InstallationTest(unittest.TestCase):
             base=Path(tmp);env=os.environ|{'OH_DATA_HOME':str(base/'state')}
             plugins={n:self.package(base/f'v{n}/o-harness',str(n)*40,f'0.{n}.0') for n in (1,2,3)}
             def use(n):
-                result=subprocess.run([*RUN,str(plugins[n]/'oh'),'--root',tmp,'resource','workflows/oh/SKILL.md'],env=env,capture_output=True,text=True)
+                result=subprocess.run([*RUN,str(plugins[n]/'oh'),'--root',tmp,'resource','workflows/review/SKILL.md'],env=env,capture_output=True,text=True)
                 self.assertEqual(result.returncode,0,result.stderr)
                 return read_json(base/'state/runtime/active.json')['revision'][0]
             self.assertEqual(use(1),'1')

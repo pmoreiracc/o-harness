@@ -1228,21 +1228,40 @@ class NativeWorkflowTest(NativeFixture):
         self.git('remote','add','origin','https://github.com/example/product.git')
         self.git('update-ref','refs/remotes/origin/main',head)
         second_commit=self.git('rev-parse','HEAD');original_summaries=load_run(self.root)[1]['summaries']
-        records=load_run(self.root)[0].records()
-        requested=native.review(self.root,['task','1'],self.human('/oh-review task 1',session='task-review-parent'))
-        self.assertTrue(requested['resume_required'])
-        self.assertEqual(load_run(self.root)[0].records(),records)
-        native.review(self.root,['task','1'],self.resume_choice(session='task-review-parent'));native.verify(self.root)
-        records=load_run(self.root)[0].records()
-        self.assertEqual(native.review(self.root,['task','1'])['run'],load_run(self.root)[1]['id'])
-        self.assertEqual(load_run(self.root)[0].records(),records)
-        reentered=native.review(self.root,['task','1'],self.human('/oh-review task 1',session='review-parent'))
-        self.assertEqual(reentered['run'],load_run(self.root)[1]['id'])
+        delivery_journal,delivery=load_run(self.root)
+        records=delivery_journal.records()
+        from .review import subject
+        self.assertEqual(subject(self.root,'task 2')['covers'],[checkpoint])
+        with self.assertRaisesRegex(Refused,'completed task'):
+            native.review(self.root,'task 3',self.human('/oh-review task 3'))
+        request=self.human('/oh-review task 1',session='task-review-parent')
+        requested=native.review(self.root,['task','1'],request)
+        self.assertNotEqual(requested['run'],delivery['id'])
+        self.assertEqual(native.review(self.root,'task 1',request)['run'],requested['run'])
+        reentered=native.review(self.root,'task 1',self.human('/oh-review task 1',session='review-parent'))
         self.assertTrue(reentered['resume_required'])
-        self.assertEqual(load_run(self.root)[0].records(),records)
-        native.review(self.root,['task','1'],self.resume_choice(session='review-parent'))
-        self.assertEqual(load_run(self.root)[1]['human']['session'],'review-parent')
-        self.assertEqual(load_run(self.root)[1]['extra_review']['task'],'1')
+        native.resume(self.root,self.resume_choice(session='review-parent'),run=requested['run'])
+        result=self.finish_attempt('review',{'verdict':'blocking','summary':'Stale timeout.',
+            'findings':[{'severity':'blocking','description':'Task one leaves stale timeout state.'}]})
+        feedback=load_run(self.root)[1]
+        self.assertEqual(feedback['status'],'completed')
+        self.assertEqual(feedback['standalone_subject']['revision'],completed['commit'])
+        self.assertEqual(feedback['standalone_subject']['task']['id'],'1')
+        self.assertFalse((Path(feedback['standalone_artifact']['root'])/'second.txt').exists())
+        receipt=Path(result['review_receipt'])
+        self.assertEqual(receipt,Path(result['evidence'])/'review.md')
+        self.assertIn(completed['commit'],receipt.read_text())
+        self.assertEqual(native.retain(self.root,result['id'],{})['review_receipt'],str(receipt))
+        self.assertEqual(native.select(self.root)['continuation']['phase'],'finished')
+        with self.assertRaises(Refused):native.admit(self.root,'implementation')
+        self.assertEqual(delivery_journal.records(),records)
+        self.assertEqual(self.git('rev-parse','HEAD'),second_commit)
+        self.assertEqual(native.resume(self.root,run=delivery['id'])['continuation'],last['continuation'])
+
+        # Deliver must still settle corrections already requested before the upgrade.
+        native.resume(self.root,self.resume_choice(run=delivery['id']),run=delivery['id'])
+        self.legacy_task_review()
+        native.verify(self.root)
         publication_choice=lambda:native.decision(self.root,'publish',self.human('publish',question='Publish the reviewed work branch to example/product?'))
         with self.assertRaisesRegex(Refused,'requested task review'):publication_choice()
         blocker=self.finish_attempt('review',{'verdict':'blocking','summary':'Task one needs a scoped correction.','findings':[
@@ -1355,6 +1374,13 @@ class NativeWorkflowTest(NativeFixture):
         publication.verify_record(self.root,completed['commit'],intents[1]['publication'])
         self.assertEqual(final['done'],['1'])
 
+    def legacy_task_review(self):
+        from . import native
+        journal,state=load_run(self.root)
+        journal.append('review.requested',{'task':'1','return_status':state['status'],
+            'prior_commit':state['summaries'][0]['commit'],'baseline':native._subject(self.root,state)})
+        journal.append('run.status',{'status':'running'})
+
     def test_additional_review_reverifies_actual_inputs_and_completes_a_clean_scoped_repair(self):
         from . import native,publication
         baseline=self.git('rev-parse','HEAD')
@@ -1362,7 +1388,7 @@ class NativeWorkflowTest(NativeFixture):
                  "sys.exit(0 if head=="+repr(baseline)+" or pathlib.Path('output.txt').read_text().strip()=='repaired' else 1)")
         configure(self.root,review_rounds=4,checks=[{'name':'history-sensitive','command':['python3','-c',program]}])
         self.approve();self.assess();self.implement();first=self.reviewed();native.complete(self.root,first['id'])
-        native.review(self.root,['task','1'],self.resume_choice())
+        self.legacy_task_review()
         journal,state=load_run(self.root);old=state['verification']['1']
         self.assertNotEqual(old['head'],self.git('rev-parse','HEAD'))
         with self.assertRaisesRegex(Refused,'checks'):native.admit(self.root,'review')
@@ -1400,7 +1426,7 @@ class NativeWorkflowTest(NativeFixture):
         # A separate approved Deliver can repair a shared prerequisite. Resuming
         # the original additional review preserves its owner and both commits.
         original_run=state['id'];original_records=journal.records()
-        native.review(self.root,['task','1'],self.resume_choice())
+        self.legacy_task_review()
         self.approve([{'id':'shared-repair','title':'Repair shared prerequisite','instructions':'Add the shared prerequisite for verification.','needs':[]}])
         repair_run=load_run(self.root)[1]['id'];self.assertNotEqual(repair_run,original_run)
         self.assess();self.implement(edit=lambda:(self.root/'shared.txt').write_text('ready\n',newline='\n'))

@@ -13,10 +13,11 @@ def workflow_reviews(state, task):
 def subject(root, arguments):
     """Explicit selectors avoid guessing whether a number is a revision or a task."""
     words=shlex.split(arguments)
-    feedback_only='--feedback-only' in words
+    # Older callers may still supply the flag. Every standalone review ends at its receipt.
     words=[w for w in words if w!='--feedback-only']
     if not words:raise Refused('Name the review subject: changes, tree, commit <ref>, range <base> <head>, paths <paths>, or task <id>.')
     kind=words.pop(0)
+    context={}
     from .verification import tree,candidate_tree
     current={'head':git(root,'rev-parse','HEAD'),'branch':git(root,'branch','--show-current'),'tree':tree(root)}
     if kind in ('changes','tree') and not words:
@@ -27,15 +28,29 @@ def subject(root, arguments):
             if path.is_absolute() or '..' in path.parts or not (Path(root)/path).exists():
                 raise Refused('Review paths must exist inside the checkout: '+name)
         target=candidate_tree(root);base=current['head']
-    elif kind=='commit' and len(words)==1:
-        target=git(root,'rev-parse','--verify',words[0]+'^{commit}')
+    elif kind in ('commit','task') and len(words)==1:
+        revision=words[0]
+        if kind=='task':
+            from .workflow import saved_runs
+            delivery=next((state for _,state in saved_runs(root)
+                           if state['workflow']=='deliver' and not state.get('published')),None)
+            if not delivery or revision not in delivery['done']:
+                raise Refused('Choose a completed task from the saved unpublished delivery, or review a commit or range.')
+            context['task']=next(t for t in delivery['tasks'] if t['id']==revision)
+            summary=next(item for item in reversed(delivery['summaries']) if item['task']==revision)
+            # An author can commit a checkpoint before OH records the task.
+            intent=delivery['commit_intents'].get(summary.get('commit_key',revision),{})
+            context['covers']=intent.get('publication',{}).get('covers',[])
+            revision=summary['commit']
+        target=git(root,'rev-parse','--verify',revision+'^{commit}')
         parents=git(root,'rev-list','--parents','-n','1',target).split()[1:]
         base=parents[0] if parents else subprocess.check_output(['git','-C',str(root),'hash-object','-w','-t','tree','--stdin'],input=b'',env=git_env()).decode().strip()
     elif kind=='range' and len(words)==2:
         base,target=[git(root,'rev-parse','--verify',ref+'^{commit}') for ref in words]
     else:raise Refused('Use changes, tree, paths <paths>, commit <ref>, range <base> <head>, or task <id>.')
     return current|{'kind':kind,'base':base,'revision':target,'git_tree':git(root,'rev-parse',target+'^{tree}'),
-                    'paths':words if kind=='paths' else [],'feedback_only':feedback_only,'description':arguments}
+                    'paths':words if kind=='paths' else [],'feedback_only':True,'description':arguments,
+                    **context}
 
 def capture(root, directory, selected):
     """Export exact Git blobs for both hosts; never check out a historical revision."""
@@ -103,7 +118,9 @@ def repair_source(root, run):
     covers=unreviewed(root,fork,base) if base else []
     from .handoff import report_reference
     ref=report_reference(latest)
+    selected=state['subject']
     return {'run':run,'attempt':latest['id'],'receipt':ref['path'],
+            'label':f"{selected['description']} at {selected['revision'][:12]}.",
             'hash':ref.get('hash') or digest(read_json(ref['path'])),'findings':latest['findings'],
             'subject':state['subject'],'starting_work':current,'files':changes(root),'covers':covers,
             'review_base':fork if covers else current['head'],'new_branch':published_branch}
