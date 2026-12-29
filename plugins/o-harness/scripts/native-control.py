@@ -14,17 +14,17 @@ def main():
     arguments = [str(Path(__file__).with_name('oh')), '--root', payload['cwd'],
                  'native-control', sys.argv[1]]
     os.environ['OH_NATIVE_CONTROL_LAUNCHER'] = arguments[0]
-    if os.name == 'nt' and sys.flags.utf8_mode:
-        # The native host already bounds this hook. Reuse its isolated Python
-        # instead of spending the Interrupt deadline relaunching two interpreters.
+    # Codex already bounds each event. A second, shorter deadline can kill
+    # PreToolUse before it records the command. Reuse the launcher's Python.
+    reuse_python = sys.flags.utf8_mode if os.name == 'nt' else sys.flags.isolated and sys.argv[1] == 'codex'
+    if reuse_python:
         import io
         import runpy
         sys.stdin = io.StringIO(json.dumps(payload))
         sys.argv = arguments
         runpy.run_path(sys.argv[0], run_name='__main__')
         return
-    # A direct invocation without UTF-8 still needs the isolated relaunch; pass
-    # the retained payload explicitly because the original stdin was consumed.
+    # Other launchers still need the isolated subprocess and its original input.
     command = [sys.executable, '-I', *(['-X', 'utf8'] if os.name == 'nt' else []), *arguments]
     done = subprocess.run(command, input=json.dumps(payload), capture_output=True,
                           text=True, encoding='utf-8', timeout=2.5, env=os.environ.copy())

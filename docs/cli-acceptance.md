@@ -63,6 +63,13 @@ For a saved native conversation, pass `--resume SESSION_ID --prompt 'actual answ
 Only do so after its prior native process has exited. Native approval review remains
 enabled; the launcher does not bypass permissions or hook trust.
 
+For Codex command recovery, overlap the planning, delivery and standalone review
+fixtures. Check for a slow or missing callback. The admitted worker should
+continue in the same attempt without coaching, a replacement or another grant.
+For a missed callback verify that the command ran once with a saved process
+identity and result. Report whether a miss actually occurred and retain any
+failed first attempt. Stop and permission refusals still end work.
+
 For a saved-work restart change, re-enter unfinished Design, Propose and standalone
 Review in disposable projects on each host. Use the dedicated `review` fixture for
 standalone Review; its uncommitted `answer.txt` change is the captured subject and

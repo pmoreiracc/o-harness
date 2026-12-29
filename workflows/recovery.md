@@ -133,15 +133,17 @@ replace that acceptance.
 
 ## A native command has no reservation
 
-Preserve the failed attempt and diagnose the callback before retrying it. In Codex,
-inspect the current hook definitions through the native CLI: open Terminal in the
-project, run `codex`, then enter `/hooks`. A plugin can be enabled while its changed
-control hooks are skipped because their saved trust belongs to an older definition.
-If that is the observed cause, show the exact changed hooks for human review and
-trust; never write trust hashes or infer approval from a plugin's enabled state.
-Use the same approved scope and remaining allowance after repairing the prerequisite.
-A missing reservation alone does not prove a trust problem: when hooks are trusted,
-inspect callback errors, actor identity and the exact formatted command instead.
+If the callback is missing, the admitted Codex worker can still run the
+command through `owned-command` with the same native permissions and Stop
+tracking. Do not repeat a command that ran. If the wrapper reports a reservation
+mismatch, that invocation did not start. Check the worker and retry with the
+formatter output in the same attempt. Stop, revocation, explicit refusal and
+exit 130 still end the attempt.
+
+If it persists, check the callback error, worker identity and command format.
+Repair what OH controls under the existing grant. A missed callback alone
+does not establish missing trust. Only direct the person to Codex `/hooks`
+when the evidence identifies a hook needing their review. Never set trust for them.
 
 ## Delivery entry and recovery
 
