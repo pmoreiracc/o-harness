@@ -984,7 +984,7 @@ def continuation(root, state, source, *, replacing=False, activate=True):
 
 
 def owned_command(root, attempt, argv):
-    """Run only a native-hook-reserved command, inside the host's existing sandbox."""
+    """Track native shell work inside the host's existing sandbox."""
     if not isinstance(argv, list) or not argv or not all(isinstance(v, str) for v in argv):
         raise Refused('An owned command needs an explicit executable and argument array')
     with _read_control(root) as value:
@@ -996,16 +996,22 @@ def owned_command(root, attempt, argv):
         caught_up, stopped = observe(context)
         if stopped or not caught_up:
             raise Refused('Native Stop ended this command or its interruption evidence is still saving')
-        candidates = [v for v in value['tools'].values()
-                      if v['attempt'] == attempt and v['kind'] == 'command'
-                      and v.get('argv') == digest(argv) and not v.get('ended') and v.get('receipt')
-                      and Path(v['receipt']).is_dir() and not (Path(v['receipt']) / 'claimed.json').exists()]
-        if not candidates:
-            raise Refused('OH has no native hook reservation for this command. The callback may not have run or matched this invocation. '
-                          'Check the host hook execution error and the packet command prefix; repair the cause before retrying the same native call. '
-                          'This does not establish that hook trust is missing.')
-        receipt = Path(candidates[0]['receipt'])
-        atomic_json(receipt / 'claimed.json', {'attempt': attempt, 'argv': digest(argv), 'at': now()}, immutable=True)
+        # The wrapper can finish even if PostToolUse never arrives.
+        pending = [v for v in value['tools'].values()
+                   if v['attempt'] == attempt and v['kind'] == 'command' and not v.get('ended')
+                   and not (v.get('receipt') and (Path(v['receipt']) / 'result.json').is_file())]
+        receipt = next((Path(v['receipt']) for v in pending if v.get('argv') == digest(argv)
+                        and v.get('receipt') and Path(v['receipt']).is_dir()
+                        and not (Path(v['receipt']) / 'claimed.json').exists()), None)
+        if receipt:
+            atomic_json(receipt / 'claimed.json', {'attempt': attempt, 'argv': digest(argv), 'at': now()}, immutable=True)
+        elif pending or not (owner['host'] == 'codex' and record['verified'] and record['child']
+                             and record['child'] == os.environ.get('CODEX_THREAD_ID')):
+            raise Refused('OH has no native hook reservation matching this command. It did not start. '
+                          'Check the worker and formatted command, then retry in the same attempt. '
+                          'Never retry Stop or a permission refusal.')
+        # With no callback the verified Codex child uses the same tracked
+        # execution as configured checks. It must record the process before it runs.
     from .processes import interruptible, launch
     try:
         with interruptible(), execution(root, None, attempt, receipt=receipt, owner=owner):
@@ -1016,5 +1022,5 @@ def owned_command(root, attempt, argv):
     except KeyboardInterrupt:
         return 130
     finally:
-        if not (receipt / 'started.json').exists():
+        if receipt and not (receipt / 'started.json').exists():
             atomic_json(receipt / 'result.json', {'at': now(), 'not_started': True}, immutable=True)

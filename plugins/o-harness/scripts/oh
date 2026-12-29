@@ -55,12 +55,13 @@ else:
     # Current helpers read historical evidence; never route back to the retired executor.
     entry=home/'versions'/revision/'oh'
 if not entry.is_file():raise SystemExit('Shared OH core is missing. Rebuild/reinstall the plugin, then run setup.')
+if command=='native-control' and (os.name=='nt' or sys.flags.isolated):
+    # Keep the hook's in-memory stdin when handing off to the installed core.
+    import runpy
+    sys.argv[0]=str(entry)
+    runpy.run_path(str(entry),run_name='__main__')
+    raise SystemExit(0)
 if os.name=='nt':
-    if command=='native-control':
-        import runpy
-        sys.argv[0]=str(entry)
-        runpy.run_path(str(entry),run_name='__main__')
-        raise SystemExit(0)
     # Windows has no exec: os.execv would return control to the caller before OH finishes.
     import subprocess
     raise SystemExit(subprocess.run([*python,str(entry),*sys.argv[1:]]).returncode)

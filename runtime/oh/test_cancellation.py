@@ -640,6 +640,29 @@ class CancellationTest(NativeFixture, unittest.TestCase):
             if wrapper.poll() is None:
                 wrapper.kill(); wrapper.communicate(timeout=10)
 
+    def test_bound_codex_worker_tracks_command_when_callback_is_missing(self):
+        self.approve()
+        self.launch()
+        argv = [sys.executable, '-c', 'pass']
+        with patch.dict(os.environ, CODEX_THREAD_ID='other-worker'), self.assertRaises(Refused):
+            cancellation.owned_command(self.root, self.attempt, argv)
+        with patch.dict(os.environ, CODEX_THREAD_ID=self.worker):
+            # The first command finished, but its PostToolUse and the next
+            # command's PreToolUse were both lost.
+            first = [sys.executable, '-c', 'pass', 'first']
+            self.tool('exec_command', {'cmd': cancellation.command_line(self.root, self.attempt, first)})
+            self.assertEqual(cancellation.owned_command(self.root, self.attempt, first), 0)
+            self.assertEqual(cancellation.owned_command(self.root, self.attempt, argv), 0)
+            command, = cancellation._read(self.root)['commands'].values()
+            self.assertEqual(command['attempt'], self.attempt)
+            self.assertEqual(command['returncode'], 0)
+            self.assertTrue(command['process']['pid'])
+            self.assertTrue(cancellation.quiescent(self.root, self.attempt))
+            self.stop()
+            with self.assertRaisesRegex(Refused, 'Stop'):
+                cancellation.owned_command(self.root, self.attempt, argv)
+            self.assertEqual(len(cancellation._read(self.root)['commands']), 1)
+
     def test_native_permissions_are_not_granted_and_literal_command_boundaries_are_checked(self):
         self.approve()
         self.launch()
@@ -669,13 +692,16 @@ class CancellationTest(NativeFixture, unittest.TestCase):
         formatted=json.loads(rendered.stdout)
         self.assertEqual(cancellation._read(self.root),before)  # formatting reserves and executes nothing
         native_line=formatted['powershell' if os.name=='nt' else 'bash']
-        self.assertEqual(self.tool('exec_command', {'cmd': native_line}, use='native-command'), {})
         invocation = ['powershell.exe','-NoProfile','-Command',native_line] if os.name=='nt' else ['bash','-c',native_line]
+        # A different pending command cannot be treated as a missed callback.
+        with patch.dict(os.environ, CODEX_THREAD_ID=self.worker), self.assertRaises(Refused):
+            cancellation.owned_command(self.root, self.attempt, native_argv)
+        self.assertEqual(self.tool('exec_command', {'cmd': native_line}, use='native-command'), {})
         executed = subprocess.run(invocation, capture_output=True, text=True)
         self.assertEqual(executed.returncode, 0, executed.stderr)
         self.assertEqual(json.loads(executed.stdout),literals)
         with self.assertRaisesRegex(Refused, 'no native hook reservation'):
-            cancellation.owned_command(self.root, self.attempt, ['unreserved-command'])
+            cancellation.owned_command(self.root, self.attempt, native_argv)
         # A read-only reviewer needs a direct helper call: no outer pipe and no
         # scratch-file edit merely to validate its final report.
         report = 'Review complete.\nOH-REVIEW-DECISION: {"verdict":"clean","findings":[]}\nChecked the candidate.'

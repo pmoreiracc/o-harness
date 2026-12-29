@@ -123,7 +123,9 @@ Delivery entry refreshes the base and checks ancestry before selecting pending t
 
 Transport cancellation alone isn't a workflow Stop. `cancellation.py` records attributed native interruptions outside the checkout. Codex delivers them through its `Interrupt` hook; Claude Desktop's interruption record and spawn-linked `stoppedByUser` metadata establish interruption when nothing later supersedes them. Both hosts can recover from saved interruption records.
 
-After a Stop, `PreToolUse` blocks the revoked worker. Every native shell command an OH agent runs is reserved by `PreToolUse` and executes through a literal `owned-command` invocation in the same shell tool and sandbox. Owned commands and configured checks run in process groups on POSIX and in a named job object on Windows (started suspended, terminated when its last handle closes), and execution waits until the kernel process identity is saved. Unknown or reused identities never authorize a signal.
+After a Stop, `PreToolUse` blocks the revoked worker. Native shell commands use `owned-command` in the same shell tool and sandbox. The wrapper claims the matching `PreToolUse` reservation. If none is pending, the verified Codex worker can register the command directly using the same tracking as configured checks. A conflicting reservation still blocks execution.
+
+Owned commands and configured checks run in process groups on POSIX and in a named job object on Windows (started suspended, terminated when its last handle closes), and execution waits until the kernel process identity is saved. Unknown or reused identities never authorize a signal.
 
 Resume verifies the human answer, waits for owned command and check cleanup, then transfers ownership under the tool-admission lock. Old attempts stay revoked. Late reports remain attached to their original attempt and can't turn a cancelled outcome into success. A cleanup receipt doesn't claim the native model was terminated; that is host behavior (see [Known limits](known-limits.md)).
 
