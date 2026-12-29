@@ -1,7 +1,7 @@
 # Windows live nightly setup
 
-[Issue #194](https://github.com/pmoreiracc/o-harness/issues/194) moves scheduled real
-CLI regression to AI-Server using the private
+[Issue #194](https://github.com/pmoreiracc/o-harness/issues/194) covers scheduled real
+CLI regression using the private
 [OH nightly control repository](https://github.com/pmoreiracc/oh-nightly). Its
 dispatch-only workflow is merged. Two manual pilots and one catalog dispatch
 have run on Windows. The catalog recorded four passing and four failing main
@@ -60,9 +60,8 @@ not authorize runtime repairs or repeated product tests until green.
 
 Keep scheduling disabled under the current maintainer instruction. Any future
 03:00 `America/Sao_Paulo` schedule requires a new maintainer request, completed
-manual dispatch proof and catalog qualification, and a separate control PR. Keep the Mac
-`oh-nightly-live-cli-regression` automation paused. Windows evidence is acceptance
-for this infrastructure slice; ordinary macOS development acceptance stays on Mac.
+manual dispatch proof and catalog qualification, and a separate control PR. Keep the
+`oh-nightly-live-cli-regression` automation paused. The Windows runner is specific to this infrastructure trial.
 
 Actions serializes control runs without cancelling active work. A host lease and
 native acceptance-profile ownership checks protect ongoing trials. A busy profile

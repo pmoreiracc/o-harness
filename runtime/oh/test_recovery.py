@@ -299,10 +299,10 @@ class RecoveryTest(NativeFixture, unittest.TestCase):
                 self.assertEqual([r['kind'] for r in initial],['run.started'])
                 self.assertFalse(pending['granted'])
                 with self.assertRaisesRegex(Refused,'predates the current'):
-                    enter('tree --feedback-only',{'tasks':[manifest['tasks'][0]|{'instructions':'Different scope.'}]})
+                    enter('paths product.txt',{'tasks':[manifest['tasks'][0]|{'instructions':'Different scope.'}]})
                 self.assertEqual(journal.records(),initial)
                 self.assertEqual(enter()['run'],pending['id'])
-                self.assertEqual(enter()['run'],pending['id'])
+                self.assertEqual(enter('tree --feedback-only')['run'],pending['id'])
                 records=journal.records()
                 self.assertEqual(records[:1],initial)
                 self.assertEqual([r['kind'] for r in records].count('grant'),1)

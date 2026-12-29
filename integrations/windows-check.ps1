@@ -76,7 +76,7 @@ Write-Host @"
 1. In a new terminal: cd $project ; claude
    a. /oh-propose Add a one-line greeting to README.md
    b. /oh-deliver   -> agree to one task: add the greeting line. Type the trigger it shows.
-   c. While a task is running, type /oh-pause. Check status, then type /oh-resume.
+   c. While a task is running, type Pause. Check status, then invoke the same workflow and resume.
    d. At the checkpoint, type stop. Start another one-task run and let it finish.
 2. Same folder in Codex: codex
    a. `$oh-deliver  -> one task: add a second greeting line. Type the trigger it shows.

@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_NAMESPACE GIT_PREFIX OH_HOME OH_PROJECT_ROOT OH_POLICY_FILE OH_STATE_ROOT XDG_CONFIG_HOME
 case "${1:-native}" in
   core) python3 integrations/select_tests.py --core ;;
-  sanity) echo "Sanity runs on the real Mac CLIs. Follow docs/cli-acceptance.md (prepare --suite sanity). Use core for deterministic checks." >&2; exit 2 ;;
+  sanity) echo "Sanity runs on the Claude Code and Codex CLIs. Follow docs/cli-acceptance.md (prepare --suite sanity). Use core for deterministic checks." >&2; exit 2 ;;
   pr) python3 integrations/select_tests.py --pr "${2:-origin/main}" "${@:3}" ;;
   # Every run lists its slowest tests, so a slow new one is seen in the PR that adds it.
   native) PYTHONPATH=runtime python3 -m unittest discover -s runtime -p 'test_*.py' --durations 15 "${@:2}" ;;

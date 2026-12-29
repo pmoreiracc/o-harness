@@ -25,7 +25,7 @@ any consequential boundary it introduces, such as declining an approval.
 | --- | --- | --- |
 | A rule with controlled inputs, such as whether a stale decision matches | Unit test calling the rule directly | The existing behavior-specific `runtime/oh/test_*.py` module |
 | A handoff between components, such as a decision changing saved run state | Deterministic integration test using the real components and a minimal temporary project | The module covering the workflow, such as `runtime/oh/test_recovery.py`. Create a new test module only for distinct behavior without an existing home. |
-| Behavior a person experiences through an installed skill, including menus, prompts and host hooks | Real CLI E2E on both Mac hosts. Drive the actual input and inspect the effect. | Extend the corresponding scenario in [CLI acceptance](cli-acceptance.md). Change `integrations/e2e_fixture.py` only when the scenario needs different setup. |
+| Behavior a person experiences through an installed skill, including menus, prompts and host hooks | Real CLI E2E in Claude Code and Codex. Drive the actual input and inspect the effect. | Extend the corresponding scenario in [CLI acceptance](cli-acceptance.md). Change `integrations/e2e_fixture.py` only when the scenario needs different setup. |
 
 Use the layers that expose distinct risks. For example, a deterministic case can
 prove a stale answer grants nothing. A live quick-fix scenario can prove that the
@@ -54,7 +54,7 @@ belongs in its chosen suite. Include the measured cost of additions to the core 
   time and improve slow fixtures rather than deleting unique protection to meet a number.
 - Run the specific causal tests for the edit using `PYTHONPATH=runtime python3 -m unittest
   oh.test_MODULE.Class.test_case`. Use `affected` to inspect broader impact, not after every edit.
-- Exercise affected workflow paths on both Mac CLIs, including the relevant entry,
+- Exercise affected workflow paths on both CLIs, including the relevant entry,
   handoff or recovery step. Use the [scenario catalog and disposable fixtures](cli-acceptance.md).
   Run full live sanity after the independent review as described under Final verification and CI.
 
@@ -67,13 +67,13 @@ Only an explicit approval authorizes the action. Honor the answer and continue t
 remaining tests within that authority.
 
 Real AI runs have variable duration and subscription usage. Measure both where available;
-unknown usage remains unknown. The scheduled live catalog is a separate subscription run on the authenticated Mac. Use no API fallback,
+unknown usage remains unknown. The scheduled live catalog is a separate subscription run with its own authenticated profiles. Use no API fallback,
 automatic review renewal or retry-until-green. A failure remains evidence even if a later trial passes.
 
 ## One review
 
-After the affected deterministic cases and focused actual CLI paths have stabilized on both
-Mac hosts, launch one fresh independent native reviewer with the configured
+After the affected deterministic cases and focused actual CLI paths have stabilized in both
+CLIs, launch one fresh independent native reviewer with the configured
 profile. Supply the approved outcome, boundaries, Git base/candidate, relevant instructions
 and verification evidence. It reads the complete change and affected callers. It must not
 edit or launch another reviewer. OH's own admission/retention workflow is not required to
@@ -109,7 +109,7 @@ whether they prevent proving this change's approved outcome from a separate prod
    only when subsequent edits invalidate their evidence. PR selection is the deterministic core plus affected modules.
    Known runner changes exercise their own selection tests and the core. Unknown impact triggers full discovery.
 2. After the single review, run full [live sanity](cli-acceptance.md#live-sanity) on
-   both Mac CLIs. Record candidate, outcomes, any recovery and wall time per host. An
+   both CLIs. Record candidate, outcomes, any recovery and wall time per host. An
    unfinished path remains untested. After a repair repeat the evidence it invalidated.
    Independent final selected checks and live sanity may overlap when safe. Report sanity
    separately from targeted/nightly variants for each host, as well as overall wall time.

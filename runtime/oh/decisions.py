@@ -177,6 +177,7 @@ def prepare(root,kind,attempt=None,rounds=None,run=None,also=None,repair=None,re
         elif kind=='pause':label='Pause the work'
         elif kind=='stop':label=TAKE_OVER
         elif kind=='accept-concerns':
+            if state['workflow']=='review':raise Refused('Standalone review ends with its receipt. No disposition is required.')
             review=_attempt(state,attempt)
             if not any(f['severity']=='concern' for f in review.get('findings',[])):raise Refused('This review has no concerns to accept')
             label='Accept concerns · '+shorten(task['title'],width=48,placeholder='…')

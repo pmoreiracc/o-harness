@@ -723,9 +723,9 @@ def _undo(root, previous, check_only=False):
             if current == original.get(key):continue  # already as it was
             if key not in written:
                 raise Blocked(f'OH was interrupted while writing {key}. Discard that change (put back your own copy, or delete a '
-                              'new file) and run OH again, or stop the run with /oh-stop to keep it')
+                              'new file) and run OH again, or say Stop to keep it')
             if current != written[key]:
-                raise Blocked(f'{key} changed after OH wrote it. Stop this run (/oh-stop) and keep or discard that edit yourself')
+                raise Blocked(f'{key} changed after OH wrote it. Say Stop and keep or discard that edit yourself')
         if check_only:return
         for key in previous.get('intent', []):
             if digest_of(resolved(root, key)) == original.get(key):continue
@@ -748,9 +748,9 @@ def _undo(root, previous, check_only=False):
         current = digest_of(Path(root) / relative)
         if relative not in written:
             raise Blocked(f'OH was interrupted while writing {relative}. Discard that change (git checkout -- <file>, or delete '
-                          'a new file) and run OH again, or stop the run with /oh-stop to keep it')
+                          'a new file) and run OH again, or say Stop to keep it')
         if current != written[relative]:
-            raise Blocked(f'{relative} changed after OH wrote it. Stop this run (/oh-stop) and keep or discard that edit yourself')
+            raise Blocked(f'{relative} changed after OH wrote it. Say Stop and keep or discard that edit yourself')
     if check_only:return
     for relative in previous.get('intent', []):
         if relative not in dirty:continue

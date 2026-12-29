@@ -170,7 +170,7 @@ class ControlsTest(NativeFixture,unittest.TestCase):
         selected=native.approve_scope(self.root,prepared['scope_id'],self.human(at=newer_input.isoformat()))
         self.assertEqual(selected['task']['title'],'New native request')
 
-    def test_standalone_review_repairs_can_select_over_idle_work_without_losing_its_history(self):
+    def test_deliver_from_a_review_receipt_preserves_feedback_and_idle_work(self):
         from . import prepared,review
         from .storage import atomic_json
         self.approve();old_journal,old=load_run(self.root);old_records=old_journal.records()
@@ -180,6 +180,8 @@ class ControlsTest(NativeFixture,unittest.TestCase):
         result=self.finish_attempt('review',{'verdict':'blocking','summary':'Repair the manual behavior.',
             'findings':[{'severity':'blocking','family':'manual-repair','description':'The manual behavior is wrong.'}]})
         review_journal,feedback=load_run(self.root);receipt_records=review_journal.records()
+        self.assertEqual(feedback['status'],'completed')
+        self.assertIsNone(native.select(self.root)['continuation']['pending_decision'])
         self.git('switch','-c','repair/manual-behavior')
         source=review.repair_source(self.root,feedback['id'])
         self.assertEqual(source['attempt'],result['id'])
@@ -187,6 +189,9 @@ class ControlsTest(NativeFixture,unittest.TestCase):
         atomic_json(manifest,{'tasks':[{'id':'repair','title':'Repair the reviewed behavior',
                                      'instructions':'Fix the retained manual-repair finding and include the original changes.'}]})
         scope=prepared.prepare(self.root,manifest=manifest,review=feedback['id'])
+        self.assertEqual(load_run(self.root)[1]['id'],feedback['id'])
+        self.assertIn(feedback['standalone_subject']['revision'][:12],Path(scope['preview']).read_text())
+        with self.assertRaises(Refused):native.admit(self.root,'implementation')
         selected=native.approve_scope(self.root,scope['scope_id'],self.human())
         self.assertNotIn(selected['run'],(old['id'],feedback['id']))
         self.assertEqual(old_journal.records(),old_records)
@@ -195,6 +200,14 @@ class ControlsTest(NativeFixture,unittest.TestCase):
         self.assertEqual((self.root/'manual.txt').read_text(),'manual correction target')
         (self.root/'manual.txt').write_text('Changed after feedback',newline='\n')
         with self.assertRaisesRegex(Refused,'reviewed work changed'):review.repair_source(self.root,feedback['id'])
+        (self.root/'manual.txt').write_text('manual correction target',newline='\n')
+        self.assess()
+        self.implement(edit=lambda:(self.root/'manual.txt').write_text('corrected',newline='\n'))
+        fresh=self.reviewed()
+        self.assertNotEqual(fresh['id'],result['id'])
+        native.complete(self.root,fresh['id'])
+        self.assertEqual(self.git('show','HEAD:manual.txt'),'corrected')
+        self.assertEqual(review_journal.records(),receipt_records)
 
     def test_plain_native_control_turns_need_no_internal_artifact_path(self):
         from .storage import now
@@ -212,7 +225,7 @@ class ControlsTest(NativeFixture,unittest.TestCase):
                       {'type':'event_msg','timestamp':at,'payload':{'type':'user_message','turn_id':'control','message':text}}]
                 path.write_text(''.join(json.dumps(row)+'\n' for row in rows),newline='\n')
                 return {'host':'codex','session':session,'turn':'control','prompt':text,'transcript_path':str(path)}
-            native.decision(self.root,'pause',direct('s','/oh-pause'))
+            native.decision(self.root,'pause',direct('s','Pause'))
             native.decision(self.root,'stop',direct('s','Stop now'))
             self.assertEqual(native.resume(self.root)['status'],'stopped')
             native.resume(self.root,direct('fresh-parent','/oh-resume'))

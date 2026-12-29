@@ -89,7 +89,7 @@ scope expansion. Put unrelated defects and improvements in issues; do not turn a
 into historical-data hardening or a new control system. Challenge the requirement behind
 a new mechanism before adding it. Do not read old backlog files.
 
-Stabilize the affected deterministic cases and actual CLI paths on both Mac hosts before
+Stabilize the affected deterministic cases and actual CLI paths in Claude Code and Codex before
 review. Do not start broad PR checks while a focused host path is still waiting for approval.
 Continue independent useful work and report that prerequisite.
 
@@ -109,10 +109,10 @@ step instead of automatically widening scope. Preserve the original findings and
 their disposition, including changes made after review. Never claim those later changes
 received independent review. Never treat model prose as a human grant.
 
-During development exercise the affected slice of real CLI sanity on both Mac hosts
+During development exercise the affected slice of real CLI sanity in both CLIs
 and the focused deterministic tests for the edit. Inspect broad selections with `--list`
 before running them. Take one independent review, repair and verify its findings, then
-run full live sanity on the final candidate on both Mac CLIs before opening a PR.
+run full live sanity on the final candidate on both CLIs before opening a PR.
 Report sanity and additional targeted/nightly variants separately per host, with overall
 wall time retained. State whether setup, human approvals, hosted CI and recovery are included.
 Keep failed first-answer observations even after recovery; link unrelated known failures and

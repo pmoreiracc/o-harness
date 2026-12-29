@@ -195,10 +195,10 @@ is needed for a supporting repair in the unfinished delivery task. Approval cont
 Scope preparation returns its
 own `approval` question for native quick-fix acceptance. Claude plan-viewer acceptance
 continues to bind the actual full plan directly, without an extra decision request.
-Native Pause/Stop commands remain immediately usable. Older already-presented canonical
+Direct Pause and Stop requests remain available. Older already-presented canonical
 choices remain readable for recovery; do not build new wording around that compatibility.
 Routine clarification, issue tracking and follow-up bookkeeping need no durable grant.
-For concern-only reviews, present the review findings with the returned subject-specific **Accept concerns / Fix concerns** choices. Fix concerns continues the existing scoped repair, verification and fresh-review
+For concern-only workflow reviews during planning and delivery, present the review findings with the returned subject-specific **Accept concerns / Fix concerns** choices. Fix concerns continues the existing scoped repair, verification and fresh-review
 path within the remaining allowance; it does not accept the findings or renew that allowance.
 Do not submit that choice as `accept-concerns`. A dismissal or a legacy Not now answer
 alone does not request repairs; follow the person's actual choice without inventing one.

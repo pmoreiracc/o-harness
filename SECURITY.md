@@ -6,4 +6,4 @@ Report vulnerabilities privately with **Report a vulnerability** on this reposit
 
 ## Supported versions
 
-Security fixes ship in the latest release. Run `/oh-update` (Codex: `$oh-update`) to get it.
+Security fixes ship in the latest release. Run `oh update` in a terminal to get it.

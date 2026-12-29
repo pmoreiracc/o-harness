@@ -342,7 +342,7 @@ def _owner(root,state):
     from .cancellation import guard
     guard(root,state=state)
     if state.get('published'):raise Refused('Published delivery is finished; prepare new bounded work')
-    if git(root,'branch','--show-current')!=state['branch']:raise Refused('Return to the admitted branch before continuing this work')
+    if state['workflow']!='review' and git(root,'branch','--show-current')!=state['branch']:raise Refused('Return to the admitted branch before continuing this work')
 
 
 def _structure(root,state):
@@ -483,7 +483,7 @@ def saved_work(root):
     output={'saved_work':result,'next':(
         'Read the matching run with resume --run ID and follow workflows/recovery.md. '
         'For unfinished Propose, Design or standalone Review entered from a new conversation, '
-        'prepare the saved-work Resume choice with Start fresh before replaying a pending approval or feedback choice. '
+        'prepare the saved-work Resume choice with Start fresh before replaying a pending approval or continuing an unfinished review. '
         'In the owning conversation, bind an already presented choice directly. '
         'A clear delivery request can continue its existing grant in the owning conversation.')}
     from .storage import encode
@@ -535,8 +535,8 @@ def _resumed_status(state, *, initial=False):
 
 def _same_review_subject(selected,state):
     prior=state.get('standalone_subject',{})
-    return all(selected[k]==prior.get(k) for k in
-               ('kind','head','branch','tree','base','revision','git_tree','paths','feedback_only'))
+    return all(selected.get(k)==prior.get(k) for k in
+               ('kind','head','branch','tree','base','revision','git_tree','paths','task'))
 
 
 def _matching_entry(root,source,workflow,design=None,track='',selected=None):
@@ -572,17 +572,17 @@ def _matching_entry(root,source,workflow,design=None,track='',selected=None):
 
 def _resume_binding(root,state,*,write=False):
     _switchable(root,[other for _,other in _saved_runs(root) if other['id']!=state['id']])
-    if git(root,'branch','--show-current')!=state['branch']:
+    if state['workflow']!='review' and git(root,'branch','--show-current')!=state['branch']:
         from .workspace import observation
         observation(root,state['branch'])
     if not write:return
     _switchable(root,[state])
-    from .workspace import switch
-    switch(root,state['branch'])
     review=checkout_file(root,'oh-active-review.json')
     if state['workflow']=='review':
         atomic_json(review,{'project':state['project'],'run':state['id'],'checkout':state['checkout'],'selected':True})
     else:
+        from .workspace import switch
+        switch(root,state['branch'])
         atomic_json(checkout_file(root,'oh-active-run.json'),{'project':state['project'],'run':state['id'],'checkout':state['checkout']})
         if review.exists():atomic_json(review,read_json(review)|{'selected':False})
 
@@ -740,6 +740,8 @@ def _scope_preview(value,*,plan=True):
                   f"Up to {rounds} independent review{'s' if rounds!=1 else ''} per task before human renewal."]
         sections.extend(f"{t['title']}\n\n{t['instructions']}" for t in value['tasks'])
         if value['starting_edits']:sections.append('Included starting edits: '+', '.join(value['starting_edits']))
+        if label:=value.get('repair_source',{}).get('label'):
+            sections.append('Review receipt: '+label)
         if target:=value.get('pr_target'):
             sections.append(f"Update {target['url']} with the repair. Review the original work from "
                             f"{target['review_base'][:12]} to {target['head'][:12]} with the changes.")
@@ -1131,7 +1133,10 @@ def _report(text):
 
 def retain(root,attempt_id,locator):
     with _locked(root):
-        return _retain_locked(root,attempt_id,locator)
+        result=_retain_locked(root,attempt_id,locator)
+        if result.get('purpose')=='standalone':
+            return result|{'review_receipt':str(Path(result['evidence'])/'review.md')}
+        return result
 
 
 def _retain_locked(root,attempt_id,locator,run=None):
@@ -1764,8 +1769,9 @@ def decision(root,kind,locator,attempt=None,destination=None,run=None):
             from .recovery import _settle
             state=_settle(root,journal,state,source|{'decision':locator.get('decision')})
             _switchable(root,[state])
-            from .workspace import switch
-            switch(root,state['branch'])
+            if state['workflow']!='review':
+                from .workspace import switch
+                switch(root,state['branch'])
             subject=_subject(root,state)
             initial=_initial_grant(root,journal,state) if state.get('native_version') else None
             if initial:
@@ -1928,30 +1934,6 @@ def review(root,arguments,human=None):
     from .entry import enroll
     if blocked:=enroll(root):raise Refused(blocked['onboarding'])
     from .review import subject,capture
-    words=__import__('shlex').split(arguments)
-    if len(words)==2 and words[0]=='task':
-        return_status=None
-        for _,saved in _saved_runs(root):
-            if saved['workflow']!='deliver' or words[1] not in saved['done'] or saved.get('published'):continue
-            pending=saved.get('extra_review') or saved.get('correction')
-            if pending and pending['task']==words[1]:
-                if source and not _command(source):return resume(root,source,saved['id'])
-                return _resume_offer(root,saved) if source else select(root,saved['id'])
-            return_status=saved['status']
-            if source:
-                if _command(source):return _resume_offer(root,saved)
-                decision(root,'resume',source,run=saved['id'])
-        with _locked(root):
-            journal,state=load_run(root);_owner(root,state);_idle(root)
-            if state.get('published') or state['workflow']!='deliver' or state['status'] not in ('running','completed','checkpoint','stopped') or words[1] not in state['done']:
-                raise Refused('Task review requires completed unpublished work from this delivery')
-            if _active(state):raise Refused('Retain the current attempt before additional review')
-            saved=next(d for d in reversed(state['summaries']) if d['task']==words[1])
-            selected_task=next(t for t in state['tasks'] if t['id']==words[1])
-            journal.append('review.requested',{'task':words[1],'return_status':return_status or state['status'],
-                'prior_commit':saved['commit'],'baseline':_subject(root,state)})
-            journal.append('run.status',{'status':'running'})
-            return select(root)
     selected=subject(root,arguments)
     if source and (existing:=_matching_entry(root,source,'review',selected=selected)) is not None:return existing
     with _locked(root):

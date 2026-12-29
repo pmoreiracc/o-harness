@@ -1,6 +1,6 @@
 ---
 name: oh-propose
-description: Route one supplied idea to a roadmap row, an approved-design task or an improvement when explicitly invoked as /oh-propose.
+description: Route an idea to a roadmap initiative, approved-design task or improvement, or resume a saved proposal.
 argument-hint: "<what you want to add>"
 disable-model-invocation: true
 ---

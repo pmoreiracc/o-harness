@@ -1,6 +1,7 @@
 ## Outside-scope follow-ups
 
-Apply this policy consistently to Deliver, Design, Propose and standalone Review.
+Standalone Review ends with a receipt listing all findings. Never offer routing or
+repairs there. Apply the following policy to Deliver, Design and Propose.
 Retaining the reviewer result already saves every finding durably. Show the open
 follow-ups and their actual destinations in the final report and on continuation;
 use the existing run index, not a new backlog database or only a PR footnote.

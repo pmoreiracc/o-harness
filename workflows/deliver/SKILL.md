@@ -14,6 +14,12 @@ by the recovery helper. Do not ask the person to repair OH state.
 
 If the subject is missing, discover relevant saved work before asking for it.
 
+If a saved delivery from an earlier release already has a pending completed-task
+review or correction, settle it in Deliver under its retained scope and remaining
+allowance. Verify the actual candidate before fresh review. Complete a clean,
+unchanged result without another commit, or finish a scoped correction through the
+normal repair, review and completion path. Publication waits for resolution.
+
 ## 1. Select the work
 
 Read `workflows/entry.md` and inspect its entry facts before readiness/blocker advice
@@ -63,6 +69,25 @@ Interpret the requested work as follows:
   or recovery path in `workflows/recovery.md`. Preserve the retained scope and
   remaining allowance. Never convert a preparation ID or agent text into human
   approval. A complete saved batch proceeds to its pending decision or publication step.
+
+### Fixes from a review receipt
+
+Only when the person asks Deliver to fix review findings, use the completed
+standalone receipt they identify. For “my last review”, find the saved review in
+`status --saved` and inspect its report with `resume --run ID` (Codex `resume`
+with `run`, no human locator). Reading a receipt requires no transfer of ownership.
+Clarify a genuinely ambiguous subject. Never start another review to locate one.
+
+Check the requested findings against current code. Explain obsolete findings and
+omit them. If nothing applicable remains, report that and finish. Otherwise use
+the quick-fix path above, including any original changes that will be committed.
+Describe only the requested applicable fixes in the manifest. After selecting the
+execution branch, use the plugin launcher on either host with
+`prepare <manifest.json> --review <review-run-id>` in place of ordinary scope
+preparation. This binds the original evidence. If the working changes have drifted,
+explain the mismatch and what needs a new review. Never silently substitute a
+different receipt. Present one normal scope preview and wait for approval.
+The receipt grants no edits and cannot replace fresh checks and workflow review.
 
 ## 2. Bind the required scope approval
 

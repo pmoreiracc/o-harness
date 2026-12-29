@@ -99,7 +99,6 @@ def _restart_workflow(root, journal, state, prepared, source, locator, key):
     with cancellation.continuation(root,state,source,replacing=True):
         branch,base = state['branch'],state['base']
         if state['workflow'] == 'review':
-            switch(root,branch)
             native._subject(root,state)  # Validate the immutable captured subject.
         else:
             target = prepared['restart_target']

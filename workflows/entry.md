@@ -71,10 +71,10 @@ Report a meaningful save/switch/restore briefly, without making the person manag
 
 After a successful switch, continue the original scope preparation with
 `--keep-checkout` (Codex `keep_checkout: true`) so it uses that exact branch and contents.
-Propose, Design, Deliver and standalone-review repairs use this same preparation
+Propose, Design and Deliver use this same preparation
 before binding a new scope that needs a branch change. Do not move an already bound
-scope to another branch. Read-only inspection does not park work.
-For saved work, the existing verified Resume/Continue decision automatically saves
+scope to another branch. Standalone Review never parks or restores edits, including on re-entry.
+For saved planning and delivery work, the existing verified Resume/Continue decision automatically saves
 current work and restores the saved branch, including for its remaining publication
 step; never add a separate Git confirmation.
 

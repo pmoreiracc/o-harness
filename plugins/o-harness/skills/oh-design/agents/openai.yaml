@@ -1,6 +1,6 @@
 interface:
   display_name: "oh-design"
-  short_description: "Explicit OH workflow or run control"
+  short_description: "Design a plan or resume one"
   icon_small: "./assets/icon.png"
   icon_large: "./assets/icon.png"
 policy:
